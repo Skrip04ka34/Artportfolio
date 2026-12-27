@@ -16,6 +16,8 @@ const shape = w => { const r = w.cm[0] / w.cm[1]; return r >= 1.9 ? 'Panoramic' 
 const longest = w => { const m = Math.max(...w.cm); return m <= 40 ? 'Up to 40 cm' : m <= 80 ? '41 to 80 cm' : m <= 120 ? '81 to 120 cm' : 'Over 120 cm'; };
 const COLOURS = [['red', 'Red', '#bd1c1d'], ['orange', 'Orange', '#e0701c'], ['yellow', 'Yellow', '#f2c230'], ['green', 'Green', '#6f8a4a'], ['blue', 'Blue', '#2b47d8'], ['pink', 'Violet and pink', '#a5698f'], ['dark', 'Dark', '#1d1614'], ['pale', 'Pale', '#dcdcd2']];
 
+// Raise this number whenever site.css or site.js changes, so browsers fetch the new file instead of a saved copy.
+const VER = 2;
 const img = (w, r, a = '') => `<img src="${r}${esc(w.img.sm)}" alt="${esc(w.title)}, ${esc(w.medium.toLowerCase())} by Daria Avdeeva" width="${w.img.w}" height="${w.img.h}"${w.bg ? ` style="background:${esc(w.bg)}"` : ''} ${a || 'loading="lazy"'}>`;
 const card = (w, r, extra = '') => `<article class="card${sold(w) ? ' sold' : ''}" style="--a:${(w.img.w / w.img.h).toFixed(3)}"${extra}><a href="${r}${page(w)}">${img(w, r)}<b>${esc(w.title)}</b></a><span class="sz">${size(w)}</span><span class="md">${esc(w.medium)}, ${w.year}</span><span class="pr">${aed(w)}</span></article>`;
 const rows = a => `<ul class="rows">${a.map(([y, t]) => `<li><b>${esc(y)}</b><span>${esc(t)}</span></li>`).join('')}</ul>`;
@@ -44,7 +46,7 @@ ${index ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" con
 <link rel="icon" href="${r}assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Young+Serif&display=swap">
-<link rel="stylesheet" href="${r}assets/site.css">
+<link rel="stylesheet" href="${r}assets/site.css?v=${VER}">
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}')</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
@@ -52,7 +54,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <header class="site in"><a class="logo" href="${r}index.html"><i aria-hidden="true">DA</i>Daria Avdeeva</a><nav aria-label="Main">${nav}<a href="${r}shortlist.html"${path === 'shortlist.html' ? ' aria-current="page"' : ''}>Shortlist <span id="count"></span></a></nav></header>
 ${body}
 <footer class="foot in"><p><b>Daria Avdeeva</b><br>Oil painter in Dubai. Free delivery across the UAE, international shipping available.</p><p>WhatsApp <a href="https://wa.me/${PHONE}" target="_blank" rel="noopener">${PHONE_TEXT}</a><br>Email <a href="mailto:${MAIL}">${MAIL}</a><br>Instagram <a href="https://instagram.com/dariadrawsart" target="_blank" rel="noopener">@dariadrawsart</a></p></footer>
-<script src="${r}assets/site.js"></script>
+<script src="${r}assets/site.js?v=${VER}"></script>
 </body>
 </html>
 `;
