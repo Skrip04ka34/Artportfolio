@@ -88,6 +88,5 @@ dialog{border:0;border-radius:20px;padding:0;width:min(1100px,96vw);max-width:no
 #out:not(:empty){background:#fff;border-radius:16px;margin-top:20px;padding:16px;border:1px solid var(--ink)}#out p{margin-bottom:12px}
 .row{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.row img{max-height:84px;margin:auto}
 .sum{font-size:22px;font-weight:600;margin-block:18px}
-@media(min-width:1400px){.intro{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:20px clamp(40px,5vw,110px)}.intro h1{font-size:clamp(50px,3.9vw,96px)}.top{column-gap:clamp(40px,5vw,110px)}.me img{width:clamp(170px,11vw,260px)}}
-.intro p{margin-bottom:18px}
+@media(min-width:1400px){.intro h1{font-size:clamp(50px,3.9vw,96px)}.top{column-gap:clamp(40px,5vw,110px)}.me img{width:clamp(170px,11vw,260px)}}
 @media(min-width:1800px){body{font-size:18px}.card,.slide,.subj a,.prices a{font-size:17px}.card b,.slide b{font-size:18px}.intro p,.note>div>p,.lead{font-size:21px}.subj a{grid-template-columns:170px minmax(0,1fr);gap:22px}.subj img{width:170px;height:170px}.subj b{font-size:25px}.prices b{font-size:20px}.desc{font-size:19px}#shots img{width:104px;height:104px}.sec h2,.page h2,.note h2{font-size:38px}.price{font-size:28px}}
