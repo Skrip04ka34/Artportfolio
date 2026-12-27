@@ -1,0 +1,49 @@
+{
+ "short": [
+  "Daria Avdeeva is an oil painter based in Dubai, UAE. Born in Russia and raised in the UAE since 1997, she studied classical oil painting at academies in Italy, Russia and Bulgaria.",
+  "Trained in still life, portraiture and figurative painting, she blends time-honoured methods with vibrant palettes and a contemporary sensibility."
+ ],
+ "bio": [
+  "Daria Avdeeva is an oil painter based in Dubai, UAE. Daria’s artistic journey is deeply rooted in the rigorous traditions of classical oil painting techniques she studied in esteemed academies across Italy, Russia, and Bulgaria. Born in Russia and raised in the UAE since 1997, she grew up immersed in a dynamic fusion of cultures that enriched her artistic vision. From a young age, she displayed a natural inclination toward drawing and painting, which soon evolved into a disciplined pursuit of fine art.",
+  "Her training in traditional schools provided her with a strong foundation in still life, portraiture, and figurative painting, emphasizing technical precision, composition, and emotional depth. These formative experiences instilled in her a deep appreciation for classical methods while also encouraging a unique, contemporary interpretation. As she developed her voice, Daria began blending these time-honored techniques with a modern sensibility, resulting in vibrant, emotionally resonant works that celebrate both tradition and innovation.",
+  "Her compositions are distinguished by their lively colour palettes and a fresh perspective that bridges the past with the present. Through dedicated study and a relentless curiosity, Daria continues to evolve, constantly exploring new ways to push the boundaries of her craft."
+ ],
+ "photo": { "src": "images/w/daria.webp", "w": 1200, "h": 1099 },
+ "awards": [
+  ["2024", "UAE Portrait Art Prize, First Place"],
+  ["2024", "Exceptional Artist at World Art Dubai"],
+  ["2023", "Reem Gallery Art Competition, First Place"],
+  ["2023", "UAE Portrait Art Prize, Second Place"],
+  ["2023", "Helvet Art, Merit Award"],
+  ["2023", "ArtBeat Adult Portraits, First Place"]
+ ],
+ "exhibitions": [
+  ["2025", "Art Exhibition at More Cafe, Dubai, UAE"],
+  ["2025", "World Art Dubai, Dubai, UAE"],
+  ["2025", "Portrait Art Muse, Dubai, UAE"],
+  ["2025", "The Art of Light, SAKKU & Upstairs Gallery, Dubai, UAE"],
+  ["2024", "Between Sands and Stars, SAKKU & Upstairs Gallery, Dubai, UAE"],
+  ["2024", "EuropArtFair, Amsterdam, Netherlands"],
+  ["2024", "UAE Realty Awards, Dubai, UAE"],
+  ["2024", "The Design Gallery, Ras Al Khaimah, UAE"],
+  ["2024", "World Art Dubai, Dubai, UAE"],
+  ["2024", "Beyond Boundaries, Cross Borders Art Gallery, Dubai, UAE"],
+  ["2024", "Wanderlust Impressions, Artezaar, Dubai, UAE"],
+  ["2023", "BodySpaces, ITSLIQUID Group, London, UK"],
+  ["2023", "To be a Woman, KareArt, Sofia, Bulgaria"],
+  ["2023", "Concept, Florence Contemporary Gallery, Florence, Italy"],
+  ["2023", "Art Exhibition, More Cafe, Dubai, UAE"],
+  ["2023", "Reem Gallery Exhibition, Dubai, UAE"],
+  ["2023", "Secret Spaces, ITSLIQUID Group, Venice, Italy"],
+  ["2023", "RGB Sky, MADS Gallery, Milan, Italy"],
+  ["2023", "World Art Dubai, Dubai, UAE"],
+  ["2016", "Dada Cultural Bar & Russian Cultural Center, Sofia, Bulgaria"],
+  ["2013", "Dubai International Arts Center, Dubai, UAE"]
+ ],
+ "education": [
+  ["2018–2019", "M.A. in Arts and Cultural Management, International University of Catalunya, Barcelona, Spain"],
+  ["2013–2018", "B.A. in Painting, Fine Arts and M.Ed. in Art Education, National Academy of Art, Sofia, Bulgaria"],
+  ["2017", "Academic Training in Fine Arts, Florence Academy of Art, Florence, Italy"],
+  ["2016", "Academic Training in Fine Arts, Imperial Academy of Arts, Saint Petersburg, Russia"]
+ ]
+}
