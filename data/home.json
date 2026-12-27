@@ -1,4 +1,7 @@
 {
  "carousel": null,
- "subjects": {}
+ "subjects": {},
+ "hidden": [
+  "Abstract"
+ ]
 }

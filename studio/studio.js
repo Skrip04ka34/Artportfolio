@@ -201,9 +201,10 @@ ${H.carousel ? `<label class="ck"><input type="checkbox" id="car"${H.carousel.in
 
 // Home page: which paintings are in the carousel, and the picture for each subject.
 function home() {
-  const pick = new Set(H.carousel || []), subj = { ...H.subjects }; let all = !H.carousel;
+  const pick = new Set(H.carousel || []), subj = { ...H.subjects }, hidden = new Set(H.hidden || []); let all = !H.carousel;
   const av = newest(W).filter(w => !sold(w)), tile = (w, on) => `<button type="button" class="tile" data-id="${esc(w.id)}" aria-pressed="${on}"><img src="${esc(src(w.img.sm))}" alt="" loading="lazy"><span>${esc(w.title)}</span></button>`;
   $('#s').innerHTML = `<form id="f"><div><h2>Subject pictures</h2><p class="hint">Click a subject to choose the painting that represents it.</p></div><div class="cov" id="cv"></div>
+<div><h2>Subjects on the home page</h2><p class="hint">Untick a subject to hide it from the home page. Its paintings stay on the Works page.</p></div>${subjects(W).map(([c]) => `<label class="ck"><input type="checkbox" data-sub="${esc(c)}"${hidden.has(c) ? '' : ' checked'}>${esc(c)}</label>`).join('')}
 <div><h2>Carousel</h2><p class="hint">Paintings are always shown from newest to oldest. Sold works are left out automatically.</p></div>
 <label class="ck"><input type="radio" name="m" value="all"${all ? ' checked' : ''}>All ${av.length} available works</label><label class="ck"><input type="radio" name="m" value="pick"${all ? '' : ' checked'}>Only the paintings I choose</label>
 <div id="pk"><div class="bar"><input id="q" type="search" placeholder="Search artworks" aria-label="Search artworks"><b id="n" aria-live="polite"></b><button type="button" class="b" id="none">Clear choice</button></div><div class="tiles" id="t">${av.map(w => tile(w, pick.has(w.id))).join('')}</div></div>
@@ -211,6 +212,7 @@ function home() {
   const covers = () => { $('#cv').innerHTML = subjects(W).map(([c, l]) => { const w = cover(c, l, { subjects: subj }); return `<button type="button" class="tile" data-c="${esc(c)}"><img src="${esc(src(w.img.sm))}" alt=""><span><b>${esc(c)}</b><br>${esc(w.title)}</span></button>`; }).join(''); };
   const show = () => { $('#pk').hidden = all; $('#n').textContent = `${av.filter(w => pick.has(w.id)).length} chosen`; };
   covers(); show();
+  $$('[data-sub]').forEach(x => { x.onchange = () => { x.checked ? hidden.delete(x.dataset.sub) : hidden.add(x.dataset.sub); dirty = true; }; });
   $$('[name=m]').forEach(r => { r.onchange = () => { all = r.value === 'all'; dirty = true; show(); }; });
   $('#t').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id; pick.has(id) ? pick.delete(id) : pick.add(id); b.setAttribute('aria-pressed', pick.has(id)); dirty = true; show(); };
   $('#none').onclick = () => { pick.clear(); $$('#t button').forEach(b => b.setAttribute('aria-pressed', false)); dirty = true; show(); };
@@ -223,7 +225,7 @@ function home() {
   };
   $('#f').onsubmit = e => { e.preventDefault(); busy(e.target, async () => {
     const ids = av.filter(w => pick.has(w.id)).map(w => w.id); if (!all && !ids.length) throw new Error('Choose at least one painting for the carousel, or select all available works.');
-    await save('Update home page', [], s => { s.H.carousel = all ? null : ids; s.H.subjects = subj; }); draw(); say(LIVE, 7000);
+    await save('Update home page', [], s => { s.H.carousel = all ? null : ids; s.H.subjects = subj; s.H.hidden = [...hidden]; }); draw(); say(LIVE, 7000);
   }); };
 }
 function about() {
