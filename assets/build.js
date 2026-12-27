@@ -43,13 +43,13 @@ ${index ? `<link rel="canonical" href="${esc(url)}">` : '<meta name="robots" con
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${r}assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Young+Serif&display=swap">
 <link rel="stylesheet" href="${r}assets/site.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}')</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body data-root="${r}"${cls ? ` class="${cls}"` : ''}>
-<header class="site in"><a class="logo" href="${r}index.html">Daria Avdeeva</a><nav aria-label="Main">${nav}<a href="${r}shortlist.html"${path === 'shortlist.html' ? ' aria-current="page"' : ''}>Shortlist <span id="count"></span></a></nav></header>
+<header class="site in"><a class="logo" href="${r}index.html"><i aria-hidden="true">DA</i>Daria Avdeeva</a><nav aria-label="Main">${nav}<a href="${r}shortlist.html"${path === 'shortlist.html' ? ' aria-current="page"' : ''}>Shortlist <span id="count"></span></a></nav></header>
 ${body}
 <footer class="foot in"><p><b>Daria Avdeeva</b><br>Oil painter in Dubai. Free delivery across the UAE, international shipping available.</p><p>WhatsApp <a href="https://wa.me/${PHONE}" target="_blank" rel="noopener">${PHONE_TEXT}</a><br>Email <a href="mailto:${MAIL}">${MAIL}</a><br>Instagram <a href="https://instagram.com/dariadrawsart" target="_blank" rel="noopener">@dariadrawsart</a></p></footer>
 <script src="${r}assets/site.js"></script>
@@ -58,17 +58,23 @@ ${body}
 `;
 }
 
-function home(W, A) {
-  const av = newest(W).filter(w => !sold(w)), top = av[0] ? av[0].year : '', cols = [...new Set(W.map(w => w.collection))].map(c => av.filter(w => w.collection === c)).filter(l => l.length > 1).sort((a, b) => b.length - a.length).slice(0, 4);
+// Home page choices from data/home.json. carousel: null shows every available work, a list of ids shows only those.
+const subjects = W => [...new Set(W.map(w => w.collection))].map(c => [c, W.filter(w => w.collection === c)]).sort((a, b) => b[1].length - a[1].length);
+const cover = (c, l, H) => l.find(w => w.id === (H.subjects || {})[c]) || newest(l).find(w => Math.abs(w.img.w / w.img.h - 1) < .35 && !w.framed) || l[0];
+function slides(W, H) {
+  const av = newest(W).filter(w => !sold(w)), pick = H.carousel && av.filter(w => H.carousel.includes(w.id));
+  return pick && pick.length ? pick : av;
+}
+function home(W, A, H) {
+  const av = W.filter(w => !sold(w)), S = slides(W, H);
   const body = `<main>
-<section class="top in"><div class="intro"><h1>Original paintings by Daria Avdeeva</h1><p>${av.length} works available now, direct from the artist in Dubai. Free delivery across the UAE, international shipping available.</p><div class="acts"><a class="btn red" href="gallery.html?status=Available">Browse all works</a><a class="btn" href="commission.html">Commission a painting</a></div></div>
-<section class="car" aria-roledescription="carousel" aria-label="Available works, newest first"><div class="track" id="track" tabindex="0">${av.map((w, i) => `<a class="slide" href="${page(w)}">${img(w, '', i < 2 ? (i ? 'loading="eager"' : 'fetchpriority="high"') : 'loading="lazy"')}<span><b>${esc(w.title)}</b>, ${w.year}<br>${size(w)}, ${aed(w)}</span></a>`).join('')}</div><div class="ctl"><button type="button" id="prev" aria-label="Previous painting">‹</button><button type="button" id="play">Pause</button><button type="button" id="next" aria-label="Next painting">›</button><span id="pos"></span></div></section></section>
-<section class="sec in"><div class="sh"><h2>Browse by price</h2></div><nav class="prices" aria-label="Browse by price">${PRICE.map(p => `<a href="gallery.html?price=${p[0]}"><b>${p[1]}</b>${av.filter(w => band(w) === p[0]).length} works</a>`).join('')}</nav></section>
-<section class="sec in"><div class="sh"><h2>Latest works</h2><a href="gallery.html">All works</a></div><div class="just">${av.filter(w => w.year === top).slice(0, 7).map(w => card(w, '')).join('')}</div></section>
-<section class="sec in"><div class="sh"><h2>Browse by subject</h2></div><div class="subj">${cols.map(l => `<a href="gallery.html?${esc(new URLSearchParams({ subject: l[0].collection, status: 'Available' }))}">${img(l.find(w => Math.abs(w.img.w / w.img.h - 1) < .35 && !w.framed) || l[0], '')}${esc(l[0].collection)}<br><span>${l.length} available</span></a>`).join('')}</div></section>
-<section class="sec in redb"><div class="duo"><div><h2>About the artist</h2>${paras(A.short)}<a class="btn" href="about.html">Read more</a></div><div><h2>Awards</h2>${rows(A.awards)}</div></div></section>
+<section class="top in"><div class="intro"><h1>Original paintings and artworks <span>by Daria Avdeeva</span></h1><p>Animals, people, flowers and everyday things, painted in oil with a lot of colour. ${av.length} works are available now, with free delivery across the UAE and international shipping.</p><div class="acts"><a class="btn red" href="gallery.html?status=Available">Explore works</a><a class="btn" href="commission.html">Commission artwork</a></div></div><a class="me" href="about.html"><img src="${esc(A.photo.src)}" alt="Daria Avdeeva" width="${A.photo.w}" height="${A.photo.h}"><span>Meet Daria</span></a></section>
+<section class="car" aria-roledescription="carousel" aria-label="Paintings, newest first"><div class="track" id="track" tabindex="0">${S.map((w, i) => `<a class="slide" href="${page(w)}" style="--a:${(w.img.w / w.img.h).toFixed(3)}">${img(w, '', i < 4 ? 'loading="eager"' : 'loading="lazy"')}<span><b>${esc(w.title)}</b>${size(w)}, ${aed(w)}</span></a>`).join('')}</div><div class="ctl in"><button type="button" id="prev" aria-label="Previous painting">‹</button><button type="button" id="play">Pause</button><button type="button" id="next" aria-label="Next painting">›</button><a href="gallery.html">View all works</a></div></section>
+<section class="sec in"><h2>Browse by subject</h2><div class="subj">${subjects(W).map(([c, l]) => { const w = cover(c, l, H), n = l.filter(x => !sold(x)).length; return `<a href="gallery.html?${esc(new URLSearchParams({ subject: c }))}">${img(w, '')}<span><b>${esc(c)}</b>${n} available</span></a>`; }).join('')}</div></section>
+<section class="sec in"><h2>Browse by price</h2><nav class="prices" aria-label="Browse by price">${PRICE.map(p => `<a href="gallery.html?price=${p[0]}"><b>${p[1]}</b>${av.filter(w => band(w) === p[0]).length} works</a>`).join('')}</nav></section>
+<section class="paint in"><div class="note"><div><h2>About the artist</h2>${paras(A.short)}<a class="btn red" href="about.html">More about Daria</a></div><div><h2>Awards</h2>${rows(A.awards)}</div></div></section>
 </main>`;
-  return shell({ path: 'index.html', title: 'Daria Avdeeva, original oil paintings', desc: `Original paintings by Dubai artist Daria Avdeeva. ${av.length} works available, free delivery across the UAE, international shipping.`, og: av[0] ? av[0].img.og : 'images/w/daria-og.jpg', body });
+  return shell({ path: 'index.html', title: 'Daria Avdeeva, original oil paintings', desc: `Original paintings by Dubai artist Daria Avdeeva. ${av.length} works available, free delivery across the UAE, international shipping.`, og: S[0] ? S[0].img.og : 'images/w/daria-og.jpg', body });
 }
 
 const FILTERS = [
@@ -118,7 +124,7 @@ ${like.length ? `<section class="sec"><div class="sh"><h2>Similar works</h2></di
 
 const about = A => shell({
   path: 'about.html', title: 'About Daria Avdeeva', desc: A.short[0] || 'About the painter Daria Avdeeva.', og: 'images/w/daria-og.jpg',
-  body: `<main class="page in"><div class="about"><div><img src="${esc(A.photo.src)}" alt="Daria Avdeeva" width="${A.photo.w}" height="${A.photo.h}"></div><div><h1>About Daria</h1>${paras(A.bio)}<p><a class="btn red" href="gallery.html">See the paintings</a></p></div><div><h2>Exhibitions</h2>${rows(A.exhibitions)}</div><div><h2>Awards</h2>${rows(A.awards)}<h2 class="gap">Education</h2>${rows(A.education)}</div></div></main>`
+  body: `<main class="page in"><div class="bio"><img src="${esc(A.photo.src)}" alt="Daria Avdeeva" width="${A.photo.w}" height="${A.photo.h}"><div><h1>About Daria</h1>${paras(A.bio)}<p><a class="btn red" href="gallery.html">See the paintings</a></p></div></div><div class="about"><div><h2>Exhibitions</h2>${rows(A.exhibitions)}</div><div><h2>Awards</h2>${rows(A.awards)}<h2 class="gap">Education</h2>${rows(A.education)}</div></div></main>`
 });
 
 const commission = W => shell({
@@ -130,18 +136,18 @@ const commission = W => shell({
 const shortlist = () => shell({ path: 'shortlist.html', index: false, title: 'Your shortlist, Daria Avdeeva', desc: 'Paintings you have saved.', og: 'images/w/daria-og.jpg', body: '<main class="page in"><h1>Your shortlist</h1><div id="list"></div></main>' });
 const old = W => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Daria Avdeeva</title><script>location.replace((${JSON.stringify(Object.fromEntries(W.map(w => [w.id, page(w)]))).replace(/</g, '\\u003c')})[new URLSearchParams(location.search).get('id')]||'gallery.html')</script></head><body><a href="gallery.html">All works</a></body></html>\n`;
 
-function build(W, A) {
-  const out = { 'index.html': home(W, A), 'gallery.html': gallery(W), 'about.html': about(A), 'commission.html': commission(W), 'shortlist.html': shortlist(), 'artwork.html': old(W) };
+function build(W, A, H = {}) {
+  const out = { 'index.html': home(W, A, H), 'gallery.html': gallery(W), 'about.html': about(A), 'commission.html': commission(W), 'shortlist.html': shortlist(), 'artwork.html': old(W) };
   for (const w of W) out[page(w)] = work(w, W);
   out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'gallery.html', 'about.html', 'commission.html', ...W.map(page)].map(p => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   return out;
 }
-const api = { build, esc, aed, size, sold, newest };
+const api = { build, subjects, cover, slides, esc, aed, size, sold, newest };
 if (typeof module === 'object' && module.exports) {
   module.exports = api;
   if (require.main === module) {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), rd = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
-    const out = build(rd('data/works.json'), rd('data/about.json'));
+    const out = build(rd('data/works.json'), rd('data/about.json'), rd('data/home.json'));
     fs.mkdirSync(path.join(root, 'works'), { recursive: true });
     for (const f of fs.readdirSync(path.join(root, 'works'))) if (f.endsWith('.html') && !out['works/' + f]) fs.unlinkSync(path.join(root, 'works', f));
     for (const f in out) fs.writeFileSync(path.join(root, f), out[f]);

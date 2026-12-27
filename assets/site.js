@@ -9,27 +9,28 @@ const count = () => { const n = load().length; $('#count').textContent = n ? `($
 const el = (t, p = {}, ...kids) => { const e = Object.assign(document.createElement(t), p); e.append(...kids); return e; };
 count();
 
-// Homepage carousel: moves on every 5 seconds until someone touches it.
+// Homepage carousel: moves on by one painting every 4 seconds until someone takes over.
 const track = $('#track');
 if (track) {
-  const n = track.children.length, at = () => Math.round(track.scrollLeft / track.clientWidth);
-  const go = i => { const t = (i + n) % n; track.scrollTo({ left: t * track.clientWidth, behavior: calm || Math.abs(t - at()) > 1 ? 'auto' : 'smooth' }); };
+  const items = [...track.children], max = () => track.scrollWidth - track.clientWidth, pad = () => items[0].offsetLeft;
+  const at = () => { let b = 0; items.forEach((e, i) => { if (Math.abs(e.offsetLeft - pad() - track.scrollLeft) < Math.abs(items[b].offsetLeft - pad() - track.scrollLeft)) b = i; }); return b; };
+  const step = d => {
+    const x = track.scrollLeft, end = x >= max() - 4, start = x <= 4;
+    const left = d > 0 ? (end ? 0 : items[Math.min(at() + 1, items.length - 1)].offsetLeft - pad()) : (start ? max() : end ? Math.max(...items.map(e => e.offsetLeft - pad()).filter(v => v < x - 40)) : items[Math.max(at() - 1, 0)].offsetLeft - pad());
+    track.scrollTo({ left, behavior: calm || (d > 0 ? end : start) ? 'auto' : 'smooth' });
+  };
   let on = !calm, hold = false;
-  const show = () => { $('#play').textContent = on ? 'Pause' : 'Play'; };
-  const stop = () => { on = false; show(); };
-  $('#prev').onclick = () => { stop(); go(at() - 1); };
-  $('#next').onclick = () => { stop(); go(at() + 1); };
+  const show = () => { $('#play').textContent = on ? 'Pause' : 'Play'; }, stop = () => { on = false; show(); };
+  $('#prev').onclick = () => { stop(); step(-1); };
+  $('#next').onclick = () => { stop(); step(1); };
   $('#play').onclick = () => { on = !on; show(); };
-  track.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); stop(); go(at() + d); } });
-  track.addEventListener('scroll', () => { $('#pos').textContent = `${at() + 1} of ${n}`; }, { passive: true });
+  track.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); stop(); step(d); } });
   track.addEventListener('touchstart', stop, { passive: true });
   track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > 4) stop(); }, { passive: true });
-  const car = $('.car');
-  car.onmouseenter = () => { hold = true; }; car.onmouseleave = () => { hold = false; };
-  track.onfocus = () => { hold = true; }; track.onblur = () => { hold = false; };
-  addEventListener('resize', () => track.scrollTo({ left: at() * track.clientWidth }));
-  setInterval(() => { if (on && !hold && !document.hidden) go(at() + 1); }, 5000);
-  $('#pos').textContent = `1 of ${n}`; show();
+  track.onmouseenter = track.onfocus = () => { hold = true; }; track.onmouseleave = track.onblur = () => { hold = false; };
+  const fit = () => { ['#prev', '#play', '#next'].forEach(s => { $(s).hidden = max() < 8; }); }; addEventListener('resize', fit); fit();
+  setInterval(() => { if (on && !hold && !document.hidden && max() >= 8) step(1); }, 4000);
+  show();
 }
 
 // Gallery filters. The chosen filters live in the address, so a filtered view can be shared.

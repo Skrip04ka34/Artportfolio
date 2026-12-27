@@ -30,3 +30,10 @@ nav button{background:none;border:0;border-bottom:4px solid transparent;padding:
 .foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;max-width:92vw;z-index:9}#toast:empty{display:none}
 dialog{border:0;padding:24px;max-width:460px}dialog::backdrop{background:#0009}dialog p{margin:12px 0 20px}dialog div{display:flex;gap:10px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}.cov{display:flex;flex-wrap:wrap;gap:12px}.cov .tile{width:150px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:left;font-size:14px;line-height:1.3;display:flex;flex-direction:column;gap:8px;position:relative}.tile:hover{border-color:var(--ink)}
+.tile img{width:100%;height:100px;object-fit:contain}.cov .tile img{object-fit:cover;border-radius:8px}
+.tile[aria-pressed=true]{outline:3px solid var(--red)}.tile[aria-pressed=true]::after{content:'\2713';position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;text-align:center;font-weight:700;line-height:26px}
+input[type=radio]{width:20px!important;min-height:0!important;height:20px;accent-color:var(--red)}
+.b{border-radius:99px}input:not([type=checkbox],[type=radio]),select,textarea{border-radius:10px}dialog{border-radius:18px}
+dialog.big{max-width:900px;width:92vw}dialog.big .tiles{display:grid;margin-bottom:16px}
