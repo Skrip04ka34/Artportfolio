@@ -62,6 +62,7 @@ async function save(msg, files, change) {
 /* ---------- Pictures: resized here, so originals never reach the public site ---------- */
 async function shrink(file, max, q = .8) {
   let bm; try { bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new Error(`"${file.name}" cannot be read as a picture here. Use a JPG or PNG file.`); }
+  if (bm.width / bm.height >= 1.6) max = Math.round(max * 1.7); // long pictures fill the whole page width
   const k = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
   const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, c.width, c.height); bm.close();
   return { c, blob: await toBlob(c, 'image/webp', q) };
@@ -182,7 +183,7 @@ ${H.carousel ? `<label class="ck"><input type="checkbox" id="car"${H.carousel.in
     const coll = v('collection'), same = (k, x) => (W.find(y => y[k].toLowerCase() === x.toLowerCase()) || { [k]: x })[k];
     const rec = { title: v('title'), year: +v('year'), collection: same('collection', coll), size: v('size'), cm: [+v('cw'), +v('ch')], medium: same('medium', v('medium')), status: v('status'), price: +v('price') || null, framed: $('#framed').checked, location: v('location'), description: v('description') };
     if (main) {
-      const c = main.c, k = Math.min(1, 560 / Math.max(c.width, c.height)), sm = await toBlob(scale(c, Math.round(c.width * k), Math.round(c.height * k)), 'image/webp', .76), og = await toBlob(scale(c, 1200, 630, '#f4f2ee'), 'image/jpeg', .82), p = `images/w/${id}-${stamp}`, t = colours(c, rec.framed);
+      const c = main.c, k = Math.min(1, 640 / c.height, 1800 / c.width), sm = await toBlob(scale(c, Math.round(c.width * k), Math.round(c.height * k)), 'image/webp', .76), og = await toBlob(scale(c, 1200, 630, '#f4f2ee'), 'image/jpeg', .82), p = `images/w/${id}-${stamp}`, t = colours(c, rec.framed);
       rec.img = { lg: `${p}-lg${ext(main.blob)}`, sm: `${p}-sm${ext(sm)}`, og: `${p}-og.jpg`, w: c.width, h: c.height }; rec.colours = t.list; rec.bg = t.bg;
       up.push(keep(rec.img.lg, main.blob), keep(rec.img.sm, sm), keep(rec.img.og, og));
     }

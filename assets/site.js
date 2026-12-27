@@ -9,6 +9,23 @@ const count = () => { const n = load().length; $('#count').textContent = n ? `($
 const el = (t, p = {}, ...kids) => { const e = Object.assign(document.createElement(t), p); e.append(...kids); return e; };
 count();
 
+// Lines the pictures up in full rows, whatever their proportions, so no row ends in a gap.
+function justify(g) {
+  const cards = [...g.children].filter(c => g.hasAttribute('data-one') || !c.hidden);
+  if (g.classList.contains('list')) return cards.forEach(c => { c.style.flex = ''; });
+  const W = g.clientWidth, gap = parseFloat(getComputedStyle(g).columnGap) || 0, goal = W < 700 ? 225 : Math.min(330, 200 + (W - 700) * .085), one = g.hasAttribute('data-one');
+  const A = c => +c.style.getPropertyValue('--a'), fit = r => (W - gap * (r.length - 1)) / r.reduce((s, c) => s + A(c), 0), off = h => Math.abs(Math.log(h / goal)), rows = []; let row = [];
+  for (const c of cards) {
+    row.push(c); if (fit(row) > goal) continue;
+    if (row.length > 1 && off(fit(row.slice(0, -1))) < off(fit(row))) { rows.push(row.slice(0, -1)); row = [c]; if (fit(row) > goal) continue; }
+    rows.push(row); row = [];
+  }
+  if (row.length) rows.push(row);
+  rows.forEach((r, i) => { const h = i === rows.length - 1 && (i || !one) ? Math.min(fit(r), goal * 1.15) : fit(r); r.forEach(c => { c.style.flex = `0 0 ${Math.floor(h * A(c) * 10) / 10 - .1}px`; if (one) c.hidden = i > 0; }); });
+}
+const watch = new ResizeObserver(es => es.forEach(e => { if (e.target._w !== e.contentRect.width) { e.target._w = e.contentRect.width; justify(e.target); } }));
+$$('.just').forEach(g => { justify(g); watch.observe(g); });
+
 // Homepage carousel: moves on by one painting every 4 seconds until someone takes over.
 const track = $('#track');
 if (track) {
@@ -47,7 +64,7 @@ if (grid) {
     const pick = Object.fromEntries(keys.map(k => [k, boxes.filter(b => b.name === k && b.checked).map(b => b.value)])), t = q.value.trim().toLowerCase();
     const ok = (c, skip) => (!t || c.f.q.includes(t)) && keys.every(k => k === skip || !pick[k].length || pick[k].some(v => c.f[k].includes(v)));
     const hit = cards.filter(c => ok(c)).sort(SORT[sort.value]);
-    cards.forEach(c => { c.e.hidden = true; }); hit.forEach(c => { c.e.hidden = false; grid.append(c.e); });
+    cards.forEach(c => { c.e.hidden = true; }); hit.forEach(c => { c.e.hidden = false; grid.append(c.e); }); justify(grid);
     boxes.forEach(b => { const n = cards.filter(c => c.f[b.name].includes(b.value) && ok(c, b.name)).length; b.parentNode.lastChild.textContent = n; b.parentNode.classList.toggle('zero', !n); });
     $('#total').textContent = `${hit.length} work${hit.length === 1 ? '' : 's'}`; $('#none').hidden = hit.length > 0;
     const any = t || boxes.some(b => b.checked); $('#clear').hidden = !any;
@@ -56,14 +73,14 @@ if (grid) {
   };
   const clear = () => { boxes.forEach(b => { b.checked = false; }); q.value = ''; apply(); };
   form.onchange = apply; form.onsubmit = e => e.preventDefault(); q.oninput = apply; sort.onchange = apply; $('#clear').onclick = clear; $('#clear2').onclick = clear;
-  $('#view').onclick = e => { const l = grid.classList.toggle('list'); e.target.textContent = l ? 'Show as grid' : 'Show as list'; };
+  $('#view').onclick = e => { const l = grid.classList.toggle('list'); e.target.textContent = l ? 'Show as grid' : 'Show as list'; justify(grid); };
   if (innerWidth <= 820) $('#filters').open = false;
   apply();
 }
 
 // Artwork page: photos, room preview, shortlist button.
 const shots = $('#shots');
-if (shots) shots.onclick = e => { const b = e.target.closest('button'); if (!b) return; const m = $('#main'); m.width = b.dataset.w; m.height = b.dataset.h; m.src = b.dataset.src; $$('button', shots).forEach(x => x.setAttribute('aria-pressed', x === b)); };
+if (shots) shots.onclick = e => { const b = e.target.closest('button'); if (!b) return; const m = $('#main'); m.width = b.dataset.w; m.height = b.dataset.h; m.style.background = 'none'; $('.view').style.setProperty('--a', b.dataset.w / b.dataset.h); m.src = b.dataset.src; $$('button', shots).forEach(x => x.setAttribute('aria-pressed', x === b)); };
 const room = $('#room');
 if (room) {
   const w = +room.dataset.w, h = +room.dataset.h, sc = $('.scene', room), sl = $('#wallw');
